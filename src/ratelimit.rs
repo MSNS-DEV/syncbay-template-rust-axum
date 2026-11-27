@@ -85,7 +85,10 @@ mod tests {
             assert!(l.check_create(a).is_ok());
         }
         let wait = l.check_create(a).unwrap_err();
-        assert!(wait > Duration::ZERO && wait <= Duration::from_secs(20), "{wait:?}");
+        assert!(
+            wait > Duration::ZERO && wait <= Duration::from_secs(20),
+            "{wait:?}"
+        );
         assert!(l.check_create(b).is_ok());
         // The two limiters are independent.
         assert!(l.check_sensitive(a).is_ok());
@@ -97,7 +100,10 @@ mod tests {
         let peer: SocketAddr = "192.0.2.7:5555".parse().unwrap();
         let mut h = HeaderMap::new();
         assert_eq!(client_ip(&h, peer, None).to_string(), "192.0.2.7");
-        h.insert("cf-connecting-ip", HeaderValue::from_static("203.0.113.9, 10.0.0.1"));
+        h.insert(
+            "cf-connecting-ip",
+            HeaderValue::from_static("203.0.113.9, 10.0.0.1"),
+        );
         assert_eq!(client_ip(&h, peer, None).to_string(), "192.0.2.7");
         assert_eq!(
             client_ip(&h, peer, Some("cf-connecting-ip")).to_string(),

@@ -47,15 +47,18 @@ impl Config {
 
     /// Builds the configuration from any key lookup (the process environment in production).
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
-        let val = |k: &str| get(k).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
+        let val = |k: &str| {
+            get(k)
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        };
 
         let database_url = val("DATABASE_URL").ok_or_else(|| {
             ConfigError(
                 "DATABASE_URL is required (e.g. postgres://user:pass@host:5432/db)".to_string(),
             )
         })?;
-        if !(database_url.starts_with("postgres://") || database_url.starts_with("postgresql://"))
-        {
+        if !(database_url.starts_with("postgres://") || database_url.starts_with("postgresql://")) {
             return Err(ConfigError(
                 "DATABASE_URL must start with postgres:// or postgresql://".to_string(),
             ));
@@ -121,11 +124,10 @@ impl Config {
         let logo_url = match val("BRAND_LOGO_URL") {
             None => None,
             Some(u) => {
-                let ok = (u.starts_with("https://")
-                    || u.starts_with("http://")
-                    || u.starts_with('/'))
-                    && !u.contains(char::is_whitespace)
-                    && !u.contains(['"', '<', '>']);
+                let ok =
+                    (u.starts_with("https://") || u.starts_with("http://") || u.starts_with('/'))
+                        && !u.contains(char::is_whitespace)
+                        && !u.contains(['"', '<', '>']);
                 if !ok {
                     return Err(ConfigError(
                         "BRAND_LOGO_URL must be an http(s) URL or an absolute path".to_string(),

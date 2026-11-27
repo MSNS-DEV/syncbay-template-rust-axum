@@ -233,7 +233,10 @@ pub fn validate(input: CreateInput) -> Result<NewPaste, ValidationError> {
     let expiry = match input.expires_in.as_deref().map(str::trim) {
         None | Some("") => Expiry::DEFAULT,
         Some(e) => Expiry::parse(e).ok_or_else(|| {
-            ValidationError::new("expires_in", "expires_in must be one of 10m, 1h, 1d, 1w, never")
+            ValidationError::new(
+                "expires_in",
+                "expires_in must be one of 10m, 1h, 1d, 1w, never",
+            )
         })?,
     };
 
@@ -417,7 +420,10 @@ mod tests {
         i.password = Some(String::new());
         assert_eq!(validate(i.clone()).unwrap().password, None);
         i.password = Some(" spaced ".into());
-        assert_eq!(validate(i.clone()).unwrap().password.as_deref(), Some(" spaced "));
+        assert_eq!(
+            validate(i.clone()).unwrap().password.as_deref(),
+            Some(" spaced ")
+        );
         i.password = Some("p".repeat(MAX_PASSWORD_CHARS + 1));
         assert_eq!(validate(i).unwrap_err().field, "password");
     }
@@ -425,10 +431,22 @@ mod tests {
     #[test]
     fn expiry_durations() {
         let now = OffsetDateTime::UNIX_EPOCH;
-        assert_eq!(Expiry::TenMinutes.expires_at(now), Some(now + Duration::minutes(10)));
-        assert_eq!(Expiry::OneHour.expires_at(now), Some(now + Duration::hours(1)));
-        assert_eq!(Expiry::OneDay.expires_at(now), Some(now + Duration::days(1)));
-        assert_eq!(Expiry::OneWeek.expires_at(now), Some(now + Duration::days(7)));
+        assert_eq!(
+            Expiry::TenMinutes.expires_at(now),
+            Some(now + Duration::minutes(10))
+        );
+        assert_eq!(
+            Expiry::OneHour.expires_at(now),
+            Some(now + Duration::hours(1))
+        );
+        assert_eq!(
+            Expiry::OneDay.expires_at(now),
+            Some(now + Duration::days(1))
+        );
+        assert_eq!(
+            Expiry::OneWeek.expires_at(now),
+            Some(now + Duration::days(7))
+        );
         assert_eq!(Expiry::Never.expires_at(now), None);
     }
 
@@ -448,7 +466,10 @@ mod tests {
     #[test]
     fn humanize_and_size() {
         let now = OffsetDateTime::UNIX_EPOCH + Duration::days(10);
-        assert_eq!(humanize(now + Duration::seconds(30), now), "in less than a minute");
+        assert_eq!(
+            humanize(now + Duration::seconds(30), now),
+            "in less than a minute"
+        );
         assert_eq!(humanize(now + Duration::minutes(59), now), "in 59 minutes");
         assert_eq!(humanize(now + Duration::hours(1), now), "in 1 hour");
         assert_eq!(humanize(now - Duration::days(3), now), "3 days ago");

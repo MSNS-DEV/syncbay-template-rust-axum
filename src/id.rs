@@ -72,7 +72,10 @@ mod tests {
         }
         assert_eq!(counts.len(), 62);
         // 100 000 characters / 62 ≈ 1613 each; a biased generator would skew far more.
-        assert!(counts.values().all(|&n| (1300..1950).contains(&n)), "{counts:?}");
+        assert!(
+            counts.values().all(|&n| (1300..1950).contains(&n)),
+            "{counts:?}"
+        );
     }
 
     #[test]
