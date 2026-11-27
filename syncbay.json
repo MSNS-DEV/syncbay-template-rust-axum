@@ -1,0 +1,20 @@
+{
+  "$schema": "https://syncbay.app/schemas/syncbay.v1.json",
+  "name": "Rust Axum Pastebin API",
+  "slug": "rust-axum",
+  "description": "Paste sharing with burn-after-read, expiry and argon2 passwords: Rust, Axum 0.8, sqlx and PostgreSQL in a scratch image.",
+  "port": 8080,
+  "healthcheckPath": "/health",
+  "services": [
+    { "type": "postgres", "env": "DATABASE_URL" }
+  ],
+  "env": [
+    { "key": "BASE_URL", "description": "Public origin used in links returned by the API, e.g. https://paste.example.com. Empty = derived from the request Host", "default": "" },
+    { "key": "SEED_DEMO_DATA", "description": "Seed three public demo pastes into an empty database", "default": "true" },
+    { "key": "RATE_LIMIT_PER_MINUTE", "description": "Paste creations per client IP per minute", "default": "20" },
+    { "key": "PROXY_HEADER", "description": "Header carrying the client IP behind a trusted proxy, e.g. CF-Connecting-IP", "default": "" },
+    { "key": "BRAND_NAME", "description": "Name shown in the header", "default": "Syncbay" },
+    { "key": "BRAND_LOGO_URL", "description": "Optional logo image URL shown next to the name", "default": "" },
+    { "key": "BRAND_PRIMARY", "description": "Accent colour (hex)", "default": "#06b6d4" }
+  ]
+}

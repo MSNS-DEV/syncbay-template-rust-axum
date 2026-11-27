@@ -1,0 +1,46 @@
+services:
+  app:
+    build: .
+    image: syncbay-template-rust-axum:local
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://paste:paste@postgres:5432/paste
+      BASE_URL: ${BASE_URL:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+      PROXY_HEADER: ${PROXY_HEADER:-}
+      SWEEP_INTERVAL_SECS: ${SWEEP_INTERVAL_SECS:-60}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      BRAND_NAME: ${BRAND_NAME:-Syncbay}
+      BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
+      BRAND_PRIMARY: ${BRAND_PRIMARY:-#06b6d4}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/server", "--healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: paste
+      POSTGRES_PASSWORD: paste
+      POSTGRES_DB: paste
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paste -d paste"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
