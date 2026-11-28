@@ -278,7 +278,7 @@ pub fn paste(
                             None => "never expires",
                         }
                     }
-                    span { (row.views + 1) " views" }
+                    span { (row.views + 1) @if row.views == 0 { " view" } @else { " views" } }
                     @if row.password_hash.is_some() { span.badge { "password" } }
                 }
             }

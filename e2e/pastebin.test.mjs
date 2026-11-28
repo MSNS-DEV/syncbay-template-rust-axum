@@ -139,10 +139,10 @@ test("password-protected paste needs the password", async () => {
   await page.goto(`${BASE}/p/${id}`);
   await page.getByRole("heading", { name: "Password required" }).waitFor();
   assert.equal(await page.getByText("top secret").count(), 0);
-  await page.getByLabel("Password").fill("nope");
+  await page.getByLabel("Password", { exact: true }).fill("nope");
   await page.getByRole("button", { name: "Unlock" }).click();
   await page.getByRole("alert").filter({ hasText: "Wrong password" }).waitFor();
-  await page.getByLabel("Password").fill("open sesame");
+  await page.getByLabel("Password", { exact: true }).fill("open sesame");
   await page.getByRole("button", { name: "Unlock" }).click();
   await page.getByText("top secret").waitFor();
   await page.context().close();
