@@ -46,7 +46,8 @@ JSON request logs, a background task that stops cleanly, and a graceful shutdown
   - creation (`POST /`, `POST /api/pastes`): `RATE_LIMIT_PER_MINUTE` (default 20);
   - password attempts and deletes: 30 per minute.
   - Over the limit → `429` with `Retry-After`. The client IP is the TCP peer, or the header named by
-    `PROXY_HEADER` (e.g. `CF-Connecting-IP`) when set.
+    `PROXY_HEADER` (e.g. `CF-Connecting-IP`) when set; for a list header such as `X-Forwarded-For`
+    the last (proxy-appended) entry.
 - **UI:** server-rendered with `maud`; static CSS/JS embedded in the binary. Works without
   JavaScript; a small script adds copy buttons, a live byte counter and the dark-mode toggle.
   Dark mode follows `prefers-color-scheme`, the toggle overrides it (`localStorage`). Branding:

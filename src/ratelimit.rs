@@ -56,13 +56,17 @@ fn check(l: &DefaultKeyedRateLimiter<IpAddr>, ip: IpAddr) -> Result<(), Duration
         .map_err(|not_until| not_until.wait_time_from(DefaultClock::default().now()))
 }
 
-/// The client IP: the first address in `proxy_header` when configured and parseable, else the
+/// The client IP: the last address in `proxy_header` when configured and parseable, else the
 /// TCP peer. IPv4-mapped IPv6 addresses are folded to IPv4 so one client has one key.
+///
+/// For a list header such as X-Forwarded-For the right-most entry is the one the nearest proxy
+/// appended; earlier entries are whatever the client sent, so taking the first would let anyone
+/// pick a fresh rate-limit key per request. Single-value headers (CF-Connecting-IP) are unaffected.
 pub fn client_ip(headers: &HeaderMap, peer: SocketAddr, proxy_header: Option<&str>) -> IpAddr {
     let from_header = proxy_header
         .and_then(|h| headers.get(h))
         .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.split(',').next())
+        .and_then(|v| v.rsplit(',').next())
         .and_then(|v| v.trim().parse::<IpAddr>().ok());
     let ip = from_header.unwrap_or(peer.ip());
     match ip {
@@ -100,14 +104,20 @@ mod tests {
         let peer: SocketAddr = "192.0.2.7:5555".parse().unwrap();
         let mut h = HeaderMap::new();
         assert_eq!(client_ip(&h, peer, None).to_string(), "192.0.2.7");
-        h.insert(
-            "cf-connecting-ip",
-            HeaderValue::from_static("203.0.113.9, 10.0.0.1"),
-        );
+        h.insert("cf-connecting-ip", HeaderValue::from_static("203.0.113.9"));
         assert_eq!(client_ip(&h, peer, None).to_string(), "192.0.2.7");
         assert_eq!(
             client_ip(&h, peer, Some("cf-connecting-ip")).to_string(),
             "203.0.113.9"
+        );
+        // X-Forwarded-For: the client-written first hop is ignored, the appended one is used.
+        h.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("1.2.3.4, 203.0.113.10"),
+        );
+        assert_eq!(
+            client_ip(&h, peer, Some("x-forwarded-for")).to_string(),
+            "203.0.113.10"
         );
         h.insert("cf-connecting-ip", HeaderValue::from_static("garbage"));
         assert_eq!(

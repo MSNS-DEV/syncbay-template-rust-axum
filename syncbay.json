@@ -12,7 +12,7 @@
     { "key": "BASE_URL", "description": "Public origin used in links returned by the API, e.g. https://paste.example.com. Empty = derived from the request Host", "default": "" },
     { "key": "SEED_DEMO_DATA", "description": "Seed three public demo pastes into an empty database", "default": "true" },
     { "key": "RATE_LIMIT_PER_MINUTE", "description": "Paste creations per client IP per minute", "default": "20" },
-    { "key": "PROXY_HEADER", "description": "Header carrying the client IP behind a trusted proxy, e.g. CF-Connecting-IP", "default": "" },
+    { "key": "PROXY_HEADER", "description": "Header carrying the client IP (Cloudflare sets CF-Connecting-IP on Syncbay; empty = TCP peer)", "default": "CF-Connecting-IP" },
     { "key": "BRAND_NAME", "description": "Name shown in the header", "default": "Syncbay" },
     { "key": "BRAND_LOGO_URL", "description": "Optional logo image URL shown next to the name", "default": "" },
     { "key": "BRAND_PRIMARY", "description": "Accent colour (hex)", "default": "#06b6d4" }

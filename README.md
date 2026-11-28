@@ -62,7 +62,7 @@ cargo run --bin server
 | `BASE_URL` | derived from the request | Public origin for links in API responses, for example `https://paste.example.com` |
 | `SEED_DEMO_DATA` | `true` | Seed three demo pastes into an empty database |
 | `RATE_LIMIT_PER_MINUTE` | `20` | Paste creations per client IP per minute |
-| `PROXY_HEADER` | empty | Header that carries the client IP behind a trusted proxy, for example `CF-Connecting-IP` |
+| `PROXY_HEADER` | empty (`CF-Connecting-IP` on Syncbay) | Header that carries the client IP behind a trusted proxy, for example `CF-Connecting-IP`. Without it every visitor behind the proxy shares one rate-limit bucket; for `X-Forwarded-For` the last entry is used |
 | `SWEEP_INTERVAL_SECS` | `60` | How often the expiry sweeper runs |
 | `DATABASE_POOL_SIZE` | `5` | Size of the PostgreSQL pool |
 | `LOG_LEVEL` | `info` | `tracing` filter: `error`, `warn`, `info`, `debug` |
