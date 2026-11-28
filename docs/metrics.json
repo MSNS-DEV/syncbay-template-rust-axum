@@ -1,0 +1,8 @@
+{
+  "imageSizeMB": 9.1,
+  "unpackedSizeMB": 6.1,
+  "idleMemMB": 1.6,
+  "coldStartMs": 791,
+  "measuredAt": "2026-11-28",
+  "dockerBaseImages": ["rust:1.99.1-alpine", "scratch", "postgres:16-alpine"]
+}
