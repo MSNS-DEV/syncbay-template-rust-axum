@@ -2,7 +2,13 @@
 
 Share code and text with expiry, burn-after-read and password protection, through a JSON API or a small web UI. One static Rust binary in a 9 MB image that idles at about 2 MB of RAM. Built with Axum 0.8, Tokio, sqlx and PostgreSQL.
 
-![A Rust paste with line numbers, language badge, expiry and delete controls](docs/screenshots/paste.png)
+[![CI](https://github.com/MSNS-DEV/syncbay-template-rust-axum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MSNS-DEV/syncbay-template-rust-axum/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MSNS-DEV/syncbay-template-rust-axum)](https://github.com/MSNS-DEV/syncbay-template-rust-axum/releases)
+[![GitHub stars](https://img.shields.io/github/stars/MSNS-DEV/syncbay-template-rust-axum?style=flat)](https://github.com/MSNS-DEV/syncbay-template-rust-axum/stargazers)
+[![Discussions](https://img.shields.io/github/discussions/MSNS-DEV/syncbay-template-rust-axum)](https://github.com/MSNS-DEV/syncbay-template-rust-axum/discussions)
+
+![Home page in light mode](docs/screenshots/home-light.png)
 
 [![Deploy to Syncbay](https://syncbay.app/button.svg)](https://syncbay.app/new?template=MSNS-DEV/syncbay-template-rust-axum)
 
@@ -18,9 +24,9 @@ Share code and text with expiry, burn-after-read and password protection, throug
 - **Production basics:** `/health`, JSON request logs, graceful shutdown, migrations embedded and run at startup, per-IP rate limits on creation, gzip, request timeout and body limit, CSP and security headers, non-root `scratch` image with a built-in health check.
 - **Accessible UI** that works without JavaScript. It is responsive from 360 px, has a dark mode with a toggle, and takes your brand name, logo and colour from env vars.
 
-| Home | Dark mode | Validation error |
+| Paste view | Dark mode | Validation error |
 | --- | --- | --- |
-| ![Home page with the create form, recent public pastes and API reference](docs/screenshots/home-light.png) | ![Home page in dark mode](docs/screenshots/home-dark.png) | ![Oversize paste rejected with an inline error](docs/screenshots/validation-error.png) |
+| ![Paste view](docs/screenshots/paste.png) | ![Home page in dark mode](docs/screenshots/home-dark.png) | ![Oversize paste rejected with an inline error](docs/screenshots/validation-error.png) |
 
 ## Quick start
 
@@ -110,9 +116,30 @@ cd e2e && npm ci && npx playwright install chromium && E2E_BASE_URL=http://local
 
 Without `TEST_DATABASE_URL` the integration tests in `tests/api.rs` skip themselves. With it they cover the whole API, the HTML forms, burn-after-read under 12 concurrent readers, passwords, expiry and the sweeper, and rate limiting. The e2e tests run in a real browser: create, view, raw, wrong and right delete token then 404; burn after reading then 410; the password form; the JSON API; an oversize paste; dark mode; and the 360 px layout. They save the screenshots in `docs/screenshots/`.
 
+## Measured footprint
+
+Measured on 2026-11-28 with Docker 29 on Linux; the raw numbers are in [`docs/metrics.json`](docs/metrics.json). Your hardware will give different numbers.
+
+| Metric | Value |
+| --- | --- |
+| Image size (`docker image inspect`) | 9.1 MB |
+| Unpacked filesystem | 6.1 MB |
+| Idle memory, app container | 1.6 MB |
+| Cold start until `/health` answers 200 | 791 ms (0.8 s) |
+| Base images | `rust:1.99.1-alpine`, `scratch`, `postgres:16-alpine` |
+
+Image size is `docker image inspect --format '{{.Size}}'` divided by 10⁶. Idle memory is `docker stats --no-stream` for the app container after the stack is healthy, five requests and 60 s of idle time. Cold start is the time from `docker compose up -d app`, with the database services already healthy, until `/health` answers 200.
+
 ## Deploy on Syncbay
 
 Click **Deploy to Syncbay** above. `syncbay.json` asks the platform for a PostgreSQL database (`DATABASE_URL`), port 8080 and the `/health` check. Set `BASE_URL` to the public URL once your domain is attached, so links in API responses use it.
+
+## Community
+
+- **Questions and ideas:** [Discussions](https://github.com/MSNS-DEV/syncbay-template-rust-axum/discussions). Ask in Q&A, and share what you built in Show and tell.
+- **Bugs and feature requests:** [open an issue](https://github.com/MSNS-DEV/syncbay-template-rust-axum/issues/new/choose). New here? Try a [good first issue](https://github.com/MSNS-DEV/syncbay-template-rust-axum/labels/good%20first%20issue).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -19,3 +21,12 @@ All notable changes to this project are documented here. The format follows
 - `/health`, JSON request logs, graceful shutdown, embedded startup migrations, demo seed data.
 - Static musl binary in a `scratch` image with a built-in `--healthcheck`.
 - Unit, integration (real PostgreSQL) and Playwright end-to-end tests; GitHub Actions CI.
+- Community health files (contributing guide, Contributor Covenant 2.1, security policy, issue
+  forms, pull request template) and a `release-announce` workflow that posts release notes to the
+  Announcements discussion category.
+
+### Security
+
+- The client IP for rate limits is the last (proxy-appended) entry of `PROXY_HEADER`, so a client
+  can no longer pick a fresh bucket per request; `syncbay.json` sets `PROXY_HEADER=CF-Connecting-IP`
+  so visitors behind the Syncbay edge no longer share one bucket.
